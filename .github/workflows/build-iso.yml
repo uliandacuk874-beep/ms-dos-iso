@@ -20,7 +20,8 @@ jobs:
 
       - name: Download FreeDOS boot floppy image
         run: |
-          wget -O fdboot.zip "https://ibiblio.org"
+          BASE_URL="https://ibiblio.org"
+          wget -O fdboot.zip "${BASE_URL}/FD13-FloppyEdition.zip"
           unzip fdboot.zip
           mkdir -p iso_root
           cp 144m/x86BOOT.img iso_root/boot.img
