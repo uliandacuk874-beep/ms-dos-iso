@@ -20,8 +20,10 @@ jobs:
 
       - name: Download FreeDOS boot floppy image
         run: |
-          BASE_URL="https://ibiblio.org"
-          wget -O fdboot.zip "${BASE_URL}/FD13-FloppyEdition.zip"
+          HOST="www.ibiblio.org"
+          DIR="pub/micro/pc-stuff/freedos/files/distributions/1.4"
+          FILE="FD14-FloppyEdition.zip"
+          wget -O fdboot.zip "https://${HOST}/${DIR}/${FILE}"
           unzip fdboot.zip
           mkdir -p iso_root
           cp 144m/x86BOOT.img iso_root/boot.img
@@ -29,6 +31,7 @@ jobs:
       - name: Inject custom AUTOEXEC.BAT into boot image
         run: |
           mcopy -o -i iso_root/boot.img AUTOEXEC.BAT ::/AUTOEXEC.BAT
+          mcopy -o -i iso_root/boot.img AUTOEXEC.BAT ::/FDAUTO.BAT
           cp AUTOEXEC.BAT iso_root/AUTOEXEC.BAT
 
       - name: Build bootable MS-DOS.ISO
@@ -40,5 +43,5 @@ jobs:
         with:
           tag_name: v1.0.0
           name: MS-DOS Bootable ISO v1.0.0
-          body: "Bootable MS-DOS compatible ISO image built with FreeDOS kernel."
+          body: "Bootable MS-DOS compatible ISO image built with FreeDOS 1.4 kernel."
           files: MS-DOS.ISO
