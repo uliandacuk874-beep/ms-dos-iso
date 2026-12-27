@@ -1,0 +1,43 @@
+name: Build Bootable DOS ISO
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ISO and DOS tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y genisoimage mtools wget unzip
+
+      - name: Download FreeDOS boot floppy image
+        run: |
+          wget -O fdboot.zip https://ibiblio.org
+          unzip fdboot.zip
+          mkdir -p iso_root
+          cp 144m/x86BOOT.img iso_root/boot.img
+
+      - name: Inject custom AUTOEXEC.BAT into boot image
+        run: |
+          mcopy -o -i iso_root/boot.img AUTOEXEC.BAT ::/AUTOEXEC.BAT
+          cp AUTOEXEC.BAT iso_root/AUTOEXEC.BAT
+
+      - name: Build bootable MS-DOS.ISO
+        run: |
+          genisoimage -o MS-DOS.ISO -b boot.img -c boot.cat -no-emul-boot -boot-load-size 4 -boot-info-table -V "MSDOS_622" iso_root
+
+      - name: Publish MS-DOS.ISO to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: MS-DOS Bootable ISO v1.0.0
+          body: "Bootable MS-DOS compatible ISO image built with FreeDOS kernel."
+          files: MS-DOS.ISO
